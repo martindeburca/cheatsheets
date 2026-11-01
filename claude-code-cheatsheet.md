@@ -66,6 +66,7 @@ means **⌘ on macOS**, **Alt on Windows/Linux**.
 | `Ctrl+R` | Search command history |
 | `Up` / `Down` | Previous / next input from history |
 | `Ctrl+L` | Clear the input box |
+| `Ctrl+S` | **Stash** the prompt — saves the draft and clears the input; press `Ctrl+S` again on an **empty** prompt to **restore** it (text, cursor, mode). Same key both ways; no slash command |
 | `Ctrl+T` | Toggle the to-do / task panel |
 | `Ctrl+O` | Toggle the transcript view |
 | `Ctrl+B` | Send a running task to the **background** |
