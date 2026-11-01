@@ -1,7 +1,6 @@
 # cheatsheets
 
-Personal reference cheat sheets, kept public so they can be pulled onto locked-down machines
-without signing in.
+Personal reference cheat sheets.
 
 ## Contents
 
