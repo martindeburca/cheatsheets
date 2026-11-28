@@ -112,6 +112,41 @@ claude -p "list TODOs in src/" --output-format json
 cat error.log | claude -p "what's the root cause?"
 ```
 
+## Output styles (`/output-style`)
+
+Output styles change Claude's manner by altering its system prompt (unlike `CLAUDE.md`, which only adds context). Built-in styles (v2.1.332):
+
+| Style | What it does | Good for |
+|---|---|---|
+| **Default** | Standard software-engineering assistant | Everyday work |
+| **Concise** | Terse; leads with results, skips preamble and narration | Less chatter while you watch |
+| **Proactive** | Executes immediately, minimises interruptions, prefers action over planning | **Unattended / overnight runs** |
+| **Explanatory** | Adds "Insights" on implementation choices and codebase patterns | Learning an unfamiliar codebase |
+| **Learning** | Pauses and asks you to write small pieces (`TODO(human)`) | Practice — **avoid overnight** (it stalls waiting for you) |
+
+- Pick with `/output-style` (or `/config`); saved as `outputStyle` in settings.
+- **Custom styles:** a Markdown file with frontmatter in `~/.claude/output-styles/` (all projects) or `.claude/output-styles/` (one project). By default it *replaces* the coding instructions; add `keep-coding-instructions: true` to layer on top.
+- **Overnight runs:** Proactive + a clear "done when…" goal + scoped `/permissions` + work on a branch + keep the session alive (tmux/Herdr, `caffeinate -i`). Optionally plan first in plan mode, then switch to Proactive.
+
+## Model selection
+
+- `/model` → pick a model. **Selecting one saves it as your default** (writes `"model": "…"` into `~/.claude/settings.json`), pinning you to it even as newer models ship.
+- To follow Claude Code's default again, delete the `"model"` line from `~/.claude/settings.json` (or choose the default option in `/model`).
+- One session only, without changing the default: `claude --model <name>`.
+
+## Prompt cache TTL (5 min vs 1 hour)
+
+- **API-key / cloud-provider users:** cache defaults to **5 minutes**. Subscriptions (within included usage) get **1 hour** on the main conversation automatically; subagents stay at 5 min.
+- **Switch to 1 hour** (Claude Code v2.1.242+), in `~/.claude/settings.json`:
+  - `"promptCacheTtl": "1h"` — main conversation
+  - `"subagentPromptCacheTtl": "1h"` — subagents, compaction, other background requests
+  - or `"env": { "ENABLE_PROMPT_CACHING_1H": "1" }` — both at once
+- **Env-var equivalents:** `CLAUDE_CODE_PROMPT_CACHE_TTL=1h`, `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL=1h`. `FORCE_PROMPT_CACHING_5M=1` overrides everything.
+- **Linux containers:** set it as an environment variable in the container definition so it survives rebuilds — Dockerfile `ENV ENABLE_PROMPT_CACHING_1H=1`, `docker run -e …`, compose `environment:`, or devcontainer `"containerEnv"`.
+- **Behind a company gateway** (`ANTHROPIC_BASE_URL`): the gateway must forward the `anthropic-beta` header, or it silently stays at 5 min.
+- **Verify:** `claude -p "hello" --output-format json` → `usage.cache_creation.ephemeral_1h_input_tokens` (vs `ephemeral_5m_input_tokens`); `/usage` shows the cache hit ratio.
+- **Cost:** 1-hour writes cost 2× base input (5-minute: 1.25×); reads ~0.1×. Worth it when you leave a session idle 5–60 minutes and come back; for continuous work the 5-minute cache keeps refreshing for free.
+
 ---
 
 _Keys and commands vary by Claude Code version and by your `~/.claude/keybindings.json`. Verify with
